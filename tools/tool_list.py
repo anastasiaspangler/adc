@@ -1,5 +1,6 @@
 from tools.blender_functions import *
 from tools.testing_functions import *
+from tools.arduino_functions import *
 
 def tool_list():
     available_tools = {'is_odd': is_odd,

@@ -69,8 +69,3 @@ def chat_with_functions(chat_content, show_thinking=False):
         else:
             # no tool calls => we are done
             break
-
-
-messages = [{'role': 'user', 'content': 'Make the cube a fourth of the size then make it spin.'}]
-for message in chat_with_functions(messages):
-    print(message)

@@ -2,7 +2,9 @@
 import bpy, threading
 from math import tau
 from xmlrpc.server import SimpleXMLRPCServer
+from http.server import HTTPServer, BaseHTTPRequestHandler
 HOST, PORT = "127.0.0.1", 8000
+HEALTH_PORT = 8080
 
 def look_at(object_name):
   cam = bpy.context.scene.camera
@@ -99,7 +101,19 @@ def spin_via_parent(obj_name, axis='Z', frames=120, start=1, loop=True):
   bpy.context.scene.frame_end = int(start) + int(frames)
   return True
 
+class HealthHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == '/health':
+            self.send_response(200)
+            self.send_header('Content-type', 'application/json')
+            self.end_headers()
+            self.wfile.write(b'{"status": "ok"}')
+        else:
+            self.send_response(404)
+            self.end_headers()
+
 def start():
+  # Start RPC server
   srv = SimpleXMLRPCServer((HOST, PORT), allow_none=True, logRequests=False)
   srv.register_function(list_objects, "list_objects")
   srv.register_function(look_at, "look_at")
@@ -109,6 +123,11 @@ def start():
   srv.register_function(spin_object, "spin_object")
   srv.register_function(spin_via_parent, "spin_via_parent")
   threading.Thread(target=srv.serve_forever, daemon=True).start()
+  
+  # Start health server
+  health_server = HTTPServer(("127.0.0.1", HEALTH_PORT), HealthHandler)
+  threading.Thread(target=health_server.serve_forever, daemon=True).start()
 
 start()
 print(f"RPC ready on {HOST}:{PORT}")
+print(f"Health check ready on 127.0.0.1:{HEALTH_PORT}")
